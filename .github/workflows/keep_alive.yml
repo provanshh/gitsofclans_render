@@ -1,0 +1,17 @@
+name: KeepAlive & Auto-Ping Cron
+
+on:
+  schedule:
+    # Run every 10 minutes to prevent Render free-tier instance from sleeping
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render Web Service
+        run: |
+          echo "Pinging Gits of Clans Render Deployment..."
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://gits-of-clans.onrender.com/health || echo "000")
+          echo "Response HTTP Status: $STATUS"

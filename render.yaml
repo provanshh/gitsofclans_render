@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: gits-of-clans
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+
+  - type: cron
+    name: gits-of-clans-keepalive
+    env: node
+    schedule: "*/10 * * * *"
+    buildCommand: echo "Keepalive setup"
+    startCommand: curl -s https://gits-of-clans.onrender.com/health || true

@@ -1,0 +1,23 @@
+{
+  "name": "gits-of-clans",
+  "version": "2.0.0",
+  "description": "Gits of Clans - Transform GitHub repositories into living 3D Minecraft villages",
+  "main": "api/index.js",
+  "scripts": {
+    "postinstall": "npm install --prefix api && npm install --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "start": "npm start --prefix api",
+    "dev": "concurrently \"npm run dev --prefix api\" \"npm run dev --prefix frontend\""
+  },
+  "keywords": [
+    "minecraft",
+    "3d",
+    "github",
+    "visualization",
+    "threejs",
+    "ai",
+    "openrouter"
+  ],
+  "author": "Gits of Clans Dev Team",
+  "license": "MIT"
+}

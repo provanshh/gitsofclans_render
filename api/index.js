@@ -7,6 +7,9 @@ const { processRepository } = require('./github');
 const { generateFileSummary } = require('./summarize');
 const { handleCodeEdit } = require('./editCode');
 
+const path = require('path');
+const fs = require('fs');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -18,8 +21,15 @@ initDb().catch(err => console.error('[InitDB] Failed:', err));
 
 // Health check endpoint
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'repocity-api', timestamp: new Date().toISOString() });
+  res.json({ status: 'ok', service: 'gits-of-clans-api', timestamp: new Date().toISOString() });
 });
+
+// Serve static frontend build if present
+const frontendDistPath = path.join(__dirname, '../frontend/dist');
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath));
+  console.log(`[Static] Serving frontend static files from ${frontendDistPath}`);
+}
 
 // Helper function to process single repo with cache
 async function getOrProcessRepo(repoUrl) {
@@ -201,6 +211,16 @@ app.post('/edit-file', async (req, res) => {
   } catch (err) {
     console.error('[POST /edit-file] Error:', err.message);
     res.status(500).json({ error: 'Failed to apply code modifications.' });
+  }
+});
+
+// SPA Fallback: send index.html for non-API routes
+app.get('*', (req, res, next) => {
+  const indexPath = path.join(frontendDistPath, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    res.sendFile(indexPath);
+  } else {
+    next();
   }
 });
 
